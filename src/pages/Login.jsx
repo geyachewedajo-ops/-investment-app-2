@@ -1,12 +1,3 @@
-
-
-
-
-
-
-
-
-
 import { useState } from "react";
 
 const API_URL = "";
@@ -14,15 +5,24 @@ const API_URL = "";
 function Login({ onLogin }) {
   const [mode, setMode] = useState("login");
 
-  // Login
+  // =========================
+  // LOGIN
+  // =========================
+
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
-  // Register
+  // =========================
+  // REGISTER
+  // =========================
+
   const [newUsername, setNewUsername] = useState("");
   const [newPassword, setNewPassword] = useState("");
 
-  // Change password
+  // =========================
+  // CHANGE PASSWORD
+  // =========================
+
   const [changeUsername, setChangeUsername] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newChangePassword, setNewChangePassword] = useState("");
@@ -64,21 +64,26 @@ function Login({ onLogin }) {
     try {
       setLoading(true);
 
-      const res = await fetch(`${API_URL}/auth/login`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          username: username.trim(),
-          password,
-        }),
-      });
+      const res = await fetch(
+        `${API_URL}/auth/login`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            username: username.trim(),
+            password,
+          }),
+        }
+      );
 
       const data = await readResponse(res);
 
       if (!res.ok) {
-        throw new Error(data.message || "Login failed.");
+        throw new Error(
+          data.message || "Login failed."
+        );
       }
 
       if (!data.user) {
@@ -96,7 +101,10 @@ function Login({ onLogin }) {
 
       onLogin(data.user);
     } catch (err) {
-      console.error("Login error:", err);
+      console.error(
+        "Login error:",
+        err
+      );
 
       alert(
         err.message ||
@@ -123,46 +131,114 @@ function Login({ onLogin }) {
     }
 
     if (newPassword.length < 4) {
-      alert("Password must be at least 4 characters.");
+      alert(
+        "Password must be at least 4 characters."
+      );
       return;
     }
 
     try {
       setLoading(true);
 
-      const res = await fetch(`${API_URL}/auth/register`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          username: newUsername.trim(),
-          email: `${newUsername.trim()}@investment.com`,
-          password: newPassword,
-        }),
-      });
+      // =========================
+      // GET SAVED REFERRAL CODE
+      // =========================
 
-      const data = await readResponse(res);
+      const referralCode =
+        localStorage.getItem(
+          "pendingReferralCode"
+        ) || "";
+
+      console.log(
+        "REGISTER REFERRAL CODE:",
+        referralCode || "NO REFERRAL"
+      );
+
+      // =========================
+      // REGISTER
+      // =========================
+
+      const res = await fetch(
+        `${API_URL}/auth/register`,
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type":
+              "application/json",
+          },
+
+          body: JSON.stringify({
+            username:
+              newUsername.trim(),
+
+            email:
+              `${newUsername.trim()}@investment.com`,
+
+            password:
+              newPassword,
+
+            referralCode:
+              referralCode,
+          }),
+        }
+      );
+
+      const data =
+        await readResponse(res);
 
       if (!res.ok) {
         throw new Error(
-          data.message || "Registration failed."
+          data.message ||
+            "Registration failed."
         );
       }
 
-      alert(
-        "Account created successfully! You can now login."
+      // =========================
+      // CLEAR REFERRAL CODE
+      // =========================
+
+      localStorage.removeItem(
+        "pendingReferralCode"
       );
 
-      setUsername(newUsername.trim());
-      setPassword(newPassword);
+      // =========================
+      // SUCCESS
+      // =========================
+
+      if (referralCode) {
+        alert(
+          "✅ Account created successfully!\n\n" +
+          "🎁 Referral applied: " +
+          referralCode +
+          "\n\n" +
+          "You can now login."
+        );
+      } else {
+        alert(
+          "✅ Account created successfully!\n\n" +
+          "You can now login."
+        );
+      }
+
+      setUsername(
+        newUsername.trim()
+      );
+
+      setPassword(
+        newPassword
+      );
 
       setNewUsername("");
       setNewPassword("");
 
       setMode("login");
+
     } catch (err) {
-      console.error("Registration error:", err);
+      console.error(
+        "Registration error:",
+        err
+      );
 
       alert(
         err.message ||
@@ -179,31 +255,47 @@ function Login({ onLogin }) {
 
   const changePassword = async () => {
     if (!changeUsername.trim()) {
-      alert("Please enter your username.");
+      alert(
+        "Please enter your username."
+      );
       return;
     }
 
     if (!currentPassword) {
-      alert("Please enter your current password.");
+      alert(
+        "Please enter your current password."
+      );
       return;
     }
 
     if (!newChangePassword) {
-      alert("Please enter your new password.");
+      alert(
+        "Please enter your new password."
+      );
       return;
     }
 
     if (newChangePassword.length < 4) {
-      alert("New password must be at least 4 characters.");
+      alert(
+        "New password must be at least 4 characters."
+      );
       return;
     }
 
-    if (newChangePassword !== confirmPassword) {
-      alert("New passwords do not match.");
+    if (
+      newChangePassword !==
+      confirmPassword
+    ) {
+      alert(
+        "New passwords do not match."
+      );
       return;
     }
 
-    if (currentPassword === newChangePassword) {
+    if (
+      currentPassword ===
+      newChangePassword
+    ) {
       alert(
         "New password must be different from your current password."
       );
@@ -217,39 +309,53 @@ function Login({ onLogin }) {
         `${API_URL}/auth/change-password`,
         {
           method: "PUT",
+
           headers: {
-            "Content-Type": "application/json",
+            "Content-Type":
+              "application/json",
           },
+
           body: JSON.stringify({
-            username: changeUsername.trim(),
-            currentPassword: currentPassword,
-            newPassword: newChangePassword,
+            username:
+              changeUsername.trim(),
+
+            currentPassword:
+              currentPassword,
+
+            newPassword:
+              newChangePassword,
           }),
         }
       );
 
-      const data = await readResponse(res);
+      const data =
+        await readResponse(res);
 
-      if (!res.ok || data.success === false) {
+      if (
+        !res.ok ||
+        data.success === false
+      ) {
         throw new Error(
-          data.message || "Password change failed."
+          data.message ||
+            "Password change failed."
         );
       }
 
       alert(
-        "✅ Password changed successfully!\n\nYou can now login with your new password."
+        "✅ Password changed successfully!\n\n" +
+        "You can now login with your new password."
       );
 
-      // Clear form
       setChangeUsername("");
       setCurrentPassword("");
       setNewChangePassword("");
       setConfirmPassword("");
 
-      // Go back to login
       setUsername("");
       setPassword("");
+
       setMode("login");
+
     } catch (err) {
       console.error(
         "Change password error:",
@@ -274,7 +380,9 @@ function Login({ onLogin }) {
       <div className="login-page">
         <div className="login-box">
 
-          <h1>Customer Login</h1>
+          <h1>
+            Customer Login
+          </h1>
 
           <p>
             Login to your investment account
@@ -285,7 +393,9 @@ function Login({ onLogin }) {
             placeholder="Username"
             value={username}
             onChange={(e) =>
-              setUsername(e.target.value)
+              setUsername(
+                e.target.value
+              )
             }
           />
 
@@ -294,7 +404,9 @@ function Login({ onLogin }) {
             placeholder="Password"
             value={password}
             onChange={(e) =>
-              setPassword(e.target.value)
+              setPassword(
+                e.target.value
+              )
             }
           />
 
@@ -314,7 +426,9 @@ function Login({ onLogin }) {
 
           <button
             type="button"
-            onClick={() => setMode("register")}
+            onClick={() =>
+              setMode("register")
+            }
             disabled={loading}
           >
             Create Account
@@ -322,7 +436,9 @@ function Login({ onLogin }) {
 
           <button
             type="button"
-            onClick={() => setMode("change")}
+            onClick={() =>
+              setMode("change")
+            }
             disabled={loading}
           >
             🔐 Change Password
@@ -342,7 +458,9 @@ function Login({ onLogin }) {
       <div className="login-page">
         <div className="login-box">
 
-          <h1>Create Account</h1>
+          <h1>
+            Create Account
+          </h1>
 
           <p>
             Create your investment account
@@ -353,7 +471,9 @@ function Login({ onLogin }) {
             placeholder="New Username"
             value={newUsername}
             onChange={(e) =>
-              setNewUsername(e.target.value)
+              setNewUsername(
+                e.target.value
+              )
             }
           />
 
@@ -362,7 +482,9 @@ function Login({ onLogin }) {
             placeholder="New Password"
             value={newPassword}
             onChange={(e) =>
-              setNewPassword(e.target.value)
+              setNewPassword(
+                e.target.value
+              )
             }
           />
 
@@ -378,7 +500,9 @@ function Login({ onLogin }) {
 
           <button
             type="button"
-            onClick={() => setMode("login")}
+            onClick={() =>
+              setMode("login")
+            }
             disabled={loading}
           >
             Back to Login
@@ -397,7 +521,9 @@ function Login({ onLogin }) {
     <div className="login-page">
       <div className="login-box">
 
-        <h1>🔐 Change Password</h1>
+        <h1>
+          🔐 Change Password
+        </h1>
 
         <p>
           Change your investment account password
@@ -408,7 +534,9 @@ function Login({ onLogin }) {
           placeholder="Username"
           value={changeUsername}
           onChange={(e) =>
-            setChangeUsername(e.target.value)
+            setChangeUsername(
+              e.target.value
+            )
           }
         />
 
@@ -417,7 +545,9 @@ function Login({ onLogin }) {
           placeholder="Current Password"
           value={currentPassword}
           onChange={(e) =>
-            setCurrentPassword(e.target.value)
+            setCurrentPassword(
+              e.target.value
+            )
           }
         />
 
@@ -426,7 +556,9 @@ function Login({ onLogin }) {
           placeholder="New Password"
           value={newChangePassword}
           onChange={(e) =>
-            setNewChangePassword(e.target.value)
+            setNewChangePassword(
+              e.target.value
+            )
           }
         />
 
@@ -435,7 +567,9 @@ function Login({ onLogin }) {
           placeholder="Confirm New Password"
           value={confirmPassword}
           onChange={(e) =>
-            setConfirmPassword(e.target.value)
+            setConfirmPassword(
+              e.target.value
+            )
           }
         />
 
@@ -451,7 +585,9 @@ function Login({ onLogin }) {
 
         <button
           type="button"
-          onClick={() => setMode("login")}
+          onClick={() =>
+            setMode("login")
+          }
           disabled={loading}
         >
           Back to Login
@@ -462,5 +598,31 @@ function Login({ onLogin }) {
   );
 }
 
-export default Login;	
+export default Login;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
