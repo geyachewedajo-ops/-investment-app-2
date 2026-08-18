@@ -1,8 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-const API_URL = "";
+const API_URL = "https://investment-app-2-3.onrender.com";
 
 function Login({ onLogin }) {
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get("ref");
+
+    if (ref) {
+      localStorage.setItem("pendingReferralCode", ref.trim().toUpperCase());
+      console.log("PENDING REFERRAL CODE:", ref.trim().toUpperCase());
+    }
+  }, []);
+
   const [mode, setMode] = useState("login");
 
   // =========================
