@@ -86,7 +86,8 @@ router.post("/register", async (req, res) => {
       if (!referrer) {
         return res.status(400).json({
           success: false,
-          message: "Invalid referral code",
+          message:
+            "Invalid referral code",
         });
       }
 
@@ -112,9 +113,11 @@ router.post("/register", async (req, res) => {
 
       balance: 0,
 
-      referralCode: newReferralCode,
+      referralCode:
+        newReferralCode,
 
-      referredBy: referredBy,
+      referredBy:
+        referredBy,
 
       referralBalance: 0,
 
@@ -135,9 +138,15 @@ router.post("/register", async (req, res) => {
 
       user: {
         _id: user._id,
-        username: user.username,
-        email: user.email,
-        role: user.role,
+
+        username:
+          user.username,
+
+        email:
+          user.email,
+
+        role:
+          user.role,
 
         referralCode:
           user.referralCode,
@@ -164,17 +173,23 @@ router.post("/register", async (req, res) => {
     });
   }
 });
+
 // ===============================
 // LOGIN
 // ===============================
+
 router.post("/login", async (req, res) => {
   try {
-    const { username, password } = req.body;
+    const {
+      username,
+      password,
+    } = req.body;
 
     if (!username || !password) {
       return res.status(400).json({
         success: false,
-        message: "Username and password are required",
+        message:
+          "Username and password are required",
       });
     }
 
@@ -186,17 +201,24 @@ router.post("/login", async (req, res) => {
     if (!user) {
       return res.status(401).json({
         success: false,
-        message: "Invalid username or password",
+        message:
+          "Invalid username or password",
       });
     }
 
     res.json({
       success: true,
-      message: "Login successful",
+
+      message:
+        "Login successful",
+
       user,
     });
   } catch (error) {
-    console.error("LOGIN ERROR:", error);
+    console.error(
+      "LOGIN ERROR:",
+      error
+    );
 
     res.status(500).json({
       success: false,
@@ -208,6 +230,7 @@ router.post("/login", async (req, res) => {
 // ===============================
 // GET ALL USERS
 // ===============================
+
 router.get("/users", async (req, res) => {
   try {
     const users = await User.find();
@@ -217,7 +240,10 @@ router.get("/users", async (req, res) => {
       users,
     });
   } catch (error) {
-    console.error("GET USERS ERROR:", error);
+    console.error(
+      "GET USERS ERROR:",
+      error
+    );
 
     res.status(500).json({
       success: false,
@@ -225,65 +251,249 @@ router.get("/users", async (req, res) => {
     });
   }
 });
+
+// ===============================
+// GET REFERRAL COUNT BY USER ID
+// ===============================
+
+router.get(
+  "/referrals/:userId",
+  async (req, res) => {
+    try {
+      const user =
+        await User.findById(
+          req.params.userId
+        );
+
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message:
+            "User not found",
+        });
+      }
+
+      const referralCount =
+        await User.countDocuments({
+          referredBy: user._id,
+        });
+
+      res.json({
+        success: true,
+
+        referralCode:
+          user.referralCode,
+
+        referralCount:
+          referralCount,
+      });
+    } catch (error) {
+      console.error(
+        "GET REFERRAL COUNT ERROR:",
+        error
+      );
+
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  }
+);
+
+// ===============================
+// GET REFERRAL COUNT BY CODE
+// ===============================
+
+router.get(
+  "/referrals/code/:referralCode",
+  async (req, res) => {
+    try {
+      const referralCode =
+        req.params.referralCode
+          .trim()
+          .toUpperCase();
+
+      const user =
+        await User.findOne({
+          referralCode:
+            referralCode,
+        });
+
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message:
+            "Referral code not found",
+        });
+      }
+
+      const referralCount =
+        await User.countDocuments({
+          referredBy: user._id,
+        });
+
+      res.json({
+        success: true,
+
+        referralCode:
+          user.referralCode,
+
+        referralCount:
+          referralCount,
+      });
+    } catch (error) {
+      console.error(
+        "REFERRAL CODE COUNT ERROR:",
+        error
+      );
+
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  }
+);
+
+// ===============================
+// GET REFERRED MEMBERS
+// ===============================
+
+router.get(
+  "/referrals/:userId/members",
+  async (req, res) => {
+    try {
+      const user =
+        await User.findById(
+          req.params.userId
+        );
+
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message:
+            "User not found",
+        });
+      }
+
+      const members =
+        await User.find({
+          referredBy: user._id,
+        }).select(
+          "_id username email createdAt"
+        );
+
+      res.json({
+        success: true,
+
+        referralCode:
+          user.referralCode,
+
+        referralCount:
+          members.length,
+
+        members,
+      });
+    } catch (error) {
+      console.error(
+        "GET REFERRAL MEMBERS ERROR:",
+        error
+      );
+
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  }
+);
 
 // ===============================
 // CHANGE PASSWORD
 // ===============================
-router.put("/change-password", async (req, res) => {
-  try {
-    const {
-      username,
-      currentPassword,
-      newPassword,
-    } = req.body;
 
-    if (!username || !currentPassword || !newPassword) {
-      return res.status(400).json({
-        success: false,
+router.put(
+  "/change-password",
+  async (req, res) => {
+    try {
+      const {
+        username,
+        currentPassword,
+        newPassword,
+      } = req.body;
+
+      if (
+        !username ||
+        !currentPassword ||
+        !newPassword
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Username, current password and new password are required",
+        });
+      }
+
+      if (newPassword.length < 4) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "New password must be at least 4 characters",
+        });
+      }
+
+      const user =
+        await User.findOne({
+          username,
+        });
+
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message:
+            "User not found",
+        });
+      }
+
+      if (
+        user.password !==
+        currentPassword
+      ) {
+        return res.status(401).json({
+          success: false,
+          message:
+            "Current password is incorrect",
+        });
+      }
+
+      user.password =
+        newPassword;
+
+      await user.save();
+
+      res.json({
+        success: true,
+
         message:
-          "Username, current password and new password are required",
+          "Password changed successfully",
       });
-    }
+    } catch (error) {
+      console.error(
+        "CHANGE PASSWORD ERROR:",
+        error
+      );
 
-    if (newPassword.length < 4) {
-      return res.status(400).json({
+      res.status(500).json({
         success: false,
-        message: "New password must be at least 4 characters",
+        message: error.message,
       });
     }
-
-    const user = await User.findOne({ username });
-
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found",
-      });
-    }
-
-    if (user.password !== currentPassword) {
-      return res.status(401).json({
-        success: false,
-        message: "Current password is incorrect",
-      });
-    }
-
-    user.password = newPassword;
-
-    await user.save();
-
-    res.json({
-      success: true,
-      message: "Password changed successfully",
-    });
-  } catch (error) {
-    console.error("CHANGE PASSWORD ERROR:", error);
-
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
   }
-});
+);
+
+// ===============================
+// EXPORT ROUTER
+// ===============================
 
 module.exports = router;
