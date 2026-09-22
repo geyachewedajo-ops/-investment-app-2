@@ -1,16 +1,131 @@
-# React + Vite
+Osunburg Investment Platform
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A full-stack investment web application built with React, Node.js, Express, and MongoDB.
 
-Currently, two official plugins are available:
+🌐 Live Demo
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Website: https://investment-app-2-3.onrender.com
 
-## React Compiler
+📌 About the Project
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Osunburg Investment Platform is a web application that allows users to create accounts, view investment plans, make investment requests, track investments, and request withdrawals.
 
-## Expanding the Oxlint configuration
+The project was developed to practice and demonstrate full-stack web development skills, including frontend development, backend APIs, database management, authentication, and deployment.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+🚀 Features
+
+User Features
+
+- User registration and login
+- User dashboard
+- Investment plans
+- Investment requests
+- Investment status tracking
+- Withdrawal requests
+- Referral system
+- Referral earnings
+- Mobile-friendly interface
+
+Admin Features
+
+- Admin dashboard
+- View users
+- Manage investments
+- Approve or reject investment requests
+- Manage withdrawal requests
+- Approve or reject withdrawals
+
+🛠️ Technologies Used
+
+Frontend
+
+- React
+- JavaScript
+- HTML
+- CSS
+- React Router
+
+Backend
+
+- Node.js
+- Express.js
+- REST API
+
+Database
+
+- MongoDB
+
+Tools & Deployment
+
+- Git
+- GitHub
+- Render
+
+📂 Project Structure
+
+investment-app/
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   └── package.json
+│
+├── backend/
+│   ├── routes/
+│   ├── models/
+│   ├── controllers/
+│   └── server.js
+│
+└── README.md
+
+🔑 Main API Features
+
+The backend provides APIs for:
+
+- Authentication
+- Investment management
+- Withdrawal management
+- Investment plans
+- Referral system
+
+Example API routes:
+
+/auth
+/investments
+/withdrawals
+/plans
+
+📱 Responsive Design
+
+The application is designed to work on:
+
+- Mobile phones
+- Tablets
+- Desktop computers
+
+🎯 Skills Demonstrated
+
+This project demonstrates my ability to:
+
+- Build React applications
+- Create REST APIs with Node.js and Express
+- Work with MongoDB
+- Implement authentication
+- Build admin dashboards
+- Connect frontend and backend
+- Manage application state
+- Use Git and GitHub
+- Deploy full-stack applications
+
+👨‍💻 Developer
+
+Wedajo Getachew
+
+Junior Full-Stack Web Developer
+
+GitHub: https://github.com/geyachewedajo-ops
+
+Portfolio: https://wedajo.netlify.app/
+
+⚠️ Disclaimer
+
+This project is a software-development project created for demonstration and educational purposes. It is not presented as financial advice or a recommendation to invest.
